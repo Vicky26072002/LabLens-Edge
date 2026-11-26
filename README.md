@@ -43,6 +43,27 @@ What this shows:
 - **The safety check helps most where the model is weakest.** On unseen formats it raises the base model's precision from 47.1% to 64.0% and the fine-tuned model's from 93.5% to 96.8%, by removing values that are not in the report or are impossible.
 - **The small model is fast.** The fine-tuned model reads a report in about 1 second on a free T4 GPU (batched), faster than the base model because it writes only the JSON.
 
+### Chat agent
+
+45 questions (5 fictional patients x 9 questions), scoring the tool the model itself chose, before any fallback.
+
+| Version | Right tool (%) | Right test for trend questions (%) | Answers with no invented numbers (%) |
+|---|---|---|---|
+| First prompt (base model) | 44.4 | 20.0 | 100 |
+| Prompt with rules and examples (base model) | 88.9 | 80.0 | 100 |
+| Same prompt, LoRA adapter on | 55.6 | 100.0 | 100 |
+| Final: adapter on for reading, off for chat | 88.9 | 80.0 | 100 |
+
+With the extraction adapter on, the model stopped writing valid tool calls for "what is abnormal" and "summary" questions: training on one JSON format leaked into another task. The final design keeps one base model in memory and switches the LoRA adapter on only while reading reports.
+
+### Without a GPU
+
+On the free Colab CPU (2 cores, 32-bit weights, no quantisation) the fine-tuned model read 5 of 5 test reports correctly, passing the safety check, at about 118 seconds per report (1.4 tokens/s). That is fine for a one-time background job when a report is added, not for live chat. 4-bit quantisation is the next step and has not been measured yet.
+
+### Demo
+
+`python scripts/demo.py` reads four yearly reports of one fictional patient from four labs (one prints glucose in mmol/L). All four pass the safety check and the timeline shows fasting glucose 94 -> 104 -> 113 -> 122 mg/dL and HbA1c 5.4 -> 5.6 -> 6.0 -> 6.2 %, matching the true values exactly. In the chat part, the number check flagged the "2" in "type 2 diabetes": a false alarm, but the check is meant to be strict.
+
 ## Run it
 
 Open `notebooks/LabLens_Edge_Colab.ipynb` in Google Colab, choose **Runtime > Change runtime type > T4 GPU**, then **Run all** (about 90 minutes; training is 44 minutes). Or locally with an NVIDIA GPU:
