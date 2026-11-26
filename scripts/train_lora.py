@@ -34,7 +34,8 @@ tok.padding_side = "right"
 if tok.pad_token is None:
     tok.pad_token = tok.eos_token
 
-bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+# native bf16 needs Ampere or newer; a T4 reports bf16 as "supported" but emulates it ~10x slower
+bf16 = torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8
 model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=(torch.bfloat16 if bf16 else torch.float16) if torch.cuda.is_available() else torch.float32,
                                              device_map="auto")
 model.gradient_checkpointing_enable()
