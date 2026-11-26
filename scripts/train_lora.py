@@ -5,6 +5,7 @@ so the model learns to read reports, not to repeat instructions.
 """
 
 import argparse
+import math
 import os
 import sys
 import time
@@ -34,7 +35,7 @@ if tok.pad_token is None:
     tok.pad_token = tok.eos_token
 
 bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
-model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.bfloat16 if bf16 else torch.float16,
+model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=(torch.bfloat16 if bf16 else torch.float16) if torch.cuda.is_available() else torch.float32,
                                              device_map="auto")
 model.gradient_checkpointing_enable()
 model.enable_input_require_grads()
@@ -80,10 +81,11 @@ def collate(batch):
 ds = DS(read_jsonl(a.data))
 print(f"{len(ds)} training examples, longest {max(len(x[0]) for x in ds.items)} tokens")
 
+steps = math.ceil(len(ds) / (a.batch * a.accum) * a.epochs)
 args = TrainingArguments(
     output_dir=a.out, num_train_epochs=a.epochs, learning_rate=a.lr, lr_scheduler_type="cosine",
-    warmup_ratio=0.05, per_device_train_batch_size=a.batch, gradient_accumulation_steps=a.accum,
-    logging_steps=10, save_strategy="no", report_to="none", fp16=not bf16, bf16=bf16,
+    warmup_steps=max(1, int(0.05 * steps)), per_device_train_batch_size=a.batch, gradient_accumulation_steps=a.accum,
+    logging_steps=10, save_strategy="no", report_to="none", fp16=torch.cuda.is_available() and not bf16, bf16=bf16,
     remove_unused_columns=False, gradient_checkpointing=True,
 )
 start = time.time()
