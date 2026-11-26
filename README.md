@@ -20,13 +20,32 @@ To check generalisation, two layouts (CSV and value-first) and two names per tes
 
 ## Results
 
-Base model vs the same model after LoRA fine-tuning, on 200 new reports in seen formats and 200 in unseen formats. Measured on a free Google Colab T4 GPU. Full numbers: `results/summary.md`.
+Three versions of the same 1.5B model: as downloaded, with one worked example added to the prompt, and after LoRA fine-tuning. Each is tested on 200 new reports in seen formats and 200 in unseen formats (layouts and test names never used in training). Measured on a free Google Colab T4 GPU, run on 26-27 November 2026.
 
-_Results table is added after the training run._
+| Metric | Base (seen formats) | Base + example (seen) | Fine-tuned (seen) | Base (unseen formats) | Base + example (unseen) | Fine-tuned (unseen) |
+|---|---|---|---|---|---|---|
+| Valid JSON output (%) | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 99.5 |
+| Date correct (%) | 93.5 | 100.0 | 100.0 | 94.0 | 99.0 | 99.5 |
+| Precision (%) | 68.3 | 89.7 | 100.0 | 47.1 | 76.3 | 93.5 |
+| Recall (%) | 53.2 | 42.2 | 99.8 | 35.6 | 36.1 | 91.8 |
+| F1 (%) | 59.8 | 57.4 | 99.9 | 40.5 | 49.0 | 92.6 |
+| Whole report exactly right (%) | 3.0 | 4.5 | 99.0 | 1.5 | 1.0 | 73.0 |
+| Wrong values (count) | 265 | 52 | 0 | 442 | 124 | 71 |
+| Numbers not in the report (%) | 10.8 | 0.3 | 0.0 | 5.6 | 0.5 | 0.1 |
+| Precision after safety check (%) | 87.4 | 93.5 | 100.0 | 64.0 | 84.4 | 96.8 |
+| Wrong values after safety check (count) | 82 | 31 | 0 | 220 | 73 | 34 |
+| Seconds per report (T4, batched) | 1.76 | 2.39 | 1.01 | 1.77 | 2.30 | 1.00 |
+
+What this shows:
+
+- **Fine-tuning is what makes it work.** F1 goes from 59.8% to 99.9% on seen formats and from 40.5% to 92.6% on layouts and test names the model never saw in training. Whole reports read exactly right go from 3% to 99% (seen) and from 1.5% to 73% (unseen).
+- **Prompt engineering alone is not enough.** Adding a worked example to the prompt stops the base model inventing numbers (10.8% down to 0.3%), but it then skips many tests, so recall and F1 do not improve.
+- **The safety check helps most where the model is weakest.** On unseen formats it raises the base model's precision from 47.1% to 64.0% and the fine-tuned model's from 93.5% to 96.8%, by removing values that are not in the report or are impossible.
+- **The small model is fast.** The fine-tuned model reads a report in about 1 second on a free T4 GPU (batched), faster than the base model because it writes only the JSON.
 
 ## Run it
 
-Open `notebooks/LabLens_Edge_Colab.ipynb` in Google Colab, choose **Runtime > Change runtime type > T4 GPU**, then **Run all** (about 60-75 minutes). Or locally with an NVIDIA GPU:
+Open `notebooks/LabLens_Edge_Colab.ipynb` in Google Colab, choose **Runtime > Change runtime type > T4 GPU**, then **Run all** (about 90 minutes; training is 44 minutes). Or locally with an NVIDIA GPU:
 
 ```bash
 pip install -r requirements.txt

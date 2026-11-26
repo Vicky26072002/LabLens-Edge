@@ -46,7 +46,16 @@ TOOLS = {
 ROUTER = ("You are LabLens, a careful health-record assistant. Choose ONE tool for the user's question and reply "
           "with JSON only: {\"tool\": <name>, \"args\": {...}}.\nTools:\n"
           + "\n".join(f"- {k}: {v}" for k, v in TOOLS.items())
-          + "\nTest keys: " + ", ".join(TESTS))
+          + "\nTest keys: " + ", ".join(TESTS)
+          + "\nRules: if the question is about ONE test (its history, whether it is rising, falling or better), use "
+            "get_trend with that test's key. If it asks what is abnormal, high, low or out of range, use "
+            "list_abnormal. Use overview only for a summary of everything."
+            "\nExamples (these tests are only examples):"
+            "\nQ: Are my kidneys getting worse? -> {\"tool\": \"get_trend\", \"args\": {\"test\": \"creatinine\"}}"
+            "\nQ: Tell me how my thyroid value moved. -> {\"tool\": \"get_trend\", \"args\": {\"test\": \"tsh\"}}"
+            "\nQ: Did my triglycerides come down? -> {\"tool\": \"get_trend\", \"args\": {\"test\": \"triglycerides\"}}"
+            "\nQ: Do I have any results I should worry about? -> {\"tool\": \"list_abnormal\", \"args\": {}}"
+            "\nQ: Give me the big picture of my blood tests. -> {\"tool\": \"overview\", \"args\": {}}")
 
 ANSWER = ("You are LabLens, a careful health-record assistant. Answer the user's question in 2-4 short, plain "
           "sentences using ONLY the tool result and the background notes. Use the numbers exactly as given. "
