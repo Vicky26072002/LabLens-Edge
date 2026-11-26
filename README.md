@@ -26,7 +26,7 @@ _Results table is added after the training run._
 
 ## Run it
 
-Open `notebooks/LabLens_Edge_Colab.ipynb` in Google Colab, choose **Runtime > Change runtime type > T4 GPU**, then **Run all** (about 40 minutes). Or locally with an NVIDIA GPU:
+Open `notebooks/LabLens_Edge_Colab.ipynb` in Google Colab, choose **Runtime > Change runtime type > T4 GPU**, then **Run all** (about 60-75 minutes). Or locally with an NVIDIA GPU:
 
 ```bash
 pip install -r requirements.txt

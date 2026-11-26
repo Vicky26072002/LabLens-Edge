@@ -25,8 +25,29 @@ Report:
 """
 
 
-def messages(report: str) -> list[dict]:
-    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": INSTRUCTIONS + report}]
+EXAMPLE_REPORT = """KAVERI PATHOLOGY CENTRE
+Patient: A. Kumar    Age/Sex: 48 Y / M
+Report Date: 05-Sep-2023
+----------------------------------------
+Blood Sugar (F) ............... 6.4 mmol/l   (3.9 - 5.5)
+VLDL Cholesterol .............. 31 mg/dL
+LDL-C ......................... 141 H mg/dl   (0 - 99)
+Hb ............................ 13.2 gm/dl
+Chol/HDL Ratio ................ 4.6"""
+
+EXAMPLE_ANSWER = json.dumps({"date": "2023-09-05", "lab": "Kaveri Pathology Centre", "tests": [
+    {"test": "fasting_glucose", "value": 6.4, "unit": "mmol/L"},
+    {"test": "ldl", "value": 141, "unit": "mg/dL"},
+    {"test": "hemoglobin", "value": 13.2, "unit": "g/dL"}]})
+
+
+def messages(report: str, fewshot: bool = False) -> list[dict]:
+    """fewshot=True adds one worked example before the real report (a prompt-engineering baseline)."""
+    msgs = [{"role": "system", "content": SYSTEM}]
+    if fewshot:
+        msgs += [{"role": "user", "content": INSTRUCTIONS + EXAMPLE_REPORT},
+                 {"role": "assistant", "content": EXAMPLE_ANSWER}]
+    return msgs + [{"role": "user", "content": INSTRUCTIONS + report}]
 
 
 def target(truth: dict) -> str:

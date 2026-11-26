@@ -26,6 +26,7 @@ ap.add_argument("--test", required=True)
 ap.add_argument("--name", required=True)
 ap.add_argument("--batch", type=int, default=16)
 ap.add_argument("--limit", type=int, default=None)
+ap.add_argument("--fewshot", action="store_true", help="add one worked example to the prompt")
 ap.add_argument("--out", default="results")
 a = ap.parse_args()
 
@@ -47,7 +48,7 @@ outs = []
 start = time.time()
 for i in range(0, len(rows), a.batch):
     chunk = rows[i: i + a.batch]
-    prompts = [tok.apply_chat_template(messages(r["report"]), tokenize=False, add_generation_prompt=True) for r in chunk]
+    prompts = [tok.apply_chat_template(messages(r["report"], fewshot=a.fewshot), tokenize=False, add_generation_prompt=True) for r in chunk]
     enc = tok(prompts, return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
     with torch.no_grad():
         gen = model.generate(**enc, max_new_tokens=512, do_sample=False, pad_token_id=tok.pad_token_id)

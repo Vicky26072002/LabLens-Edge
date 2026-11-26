@@ -100,6 +100,9 @@ def ask(model, tok, records: list[dict], question: str) -> dict:
         tool, args = call.get("tool"), call.get("args") or {}
     except (json.JSONDecodeError, AttributeError):
         tool, args = None, {}
+    if not isinstance(args, dict):
+        args = {}
+    model_tool, model_args = tool, dict(args)  # what the model chose, before any fallback (for evaluation)
     if tool not in TOOLS:  # fall back to a safe default instead of guessing
         tool, args = ("get_trend", {"test": _keyword_test(question)}) if _keyword_test(question) else ("overview", {})
     if tool == "get_trend" and args.get("test") not in TESTS:
@@ -110,7 +113,8 @@ def ask(model, tok, records: list[dict], question: str) -> dict:
     answer = _chat(model, tok, ANSWER, f"Question: {question}\n\nTool result:\n{result}\n\nBackground notes:\n{notes}")
     allowed = numbers_in(result) | numbers_in(notes) | numbers_in(question)
     unsupported = sorted(n for n in numbers_in(answer) if n not in allowed)
-    return {"tool": tool, "args": args, "tool_result": result, "answer": answer, "unsupported_numbers": unsupported}
+    return {"tool": tool, "args": args, "model_tool": model_tool, "model_args": model_args, "tool_result": result,
+            "answer": answer, "unsupported_numbers": unsupported}
 
 
 def clean_records(records: list[dict]) -> list[dict]:

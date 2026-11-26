@@ -9,8 +9,9 @@ ROWS = [("valid_json_pct", "Valid JSON output (%)"), ("date_accuracy_pct", "Date
         ("after_verifier_precision_pct", "Precision after safety check (%)"),
         ("after_verifier_wrong_values", "Wrong values after safety check (count)"),
         ("seconds_per_report", "Seconds per report (T4, batched)")]
-COLS = [("base", "test_id", "Base, seen formats"), ("finetuned", "test_id", "Fine-tuned, seen formats"),
-        ("base", "test_ood", "Base, unseen formats"), ("finetuned", "test_ood", "Fine-tuned, unseen formats")]
+COLS = [("base", "test_id", "Base (seen formats)"), ("fewshot", "test_id", "Base + example (seen)"),
+        ("finetuned", "test_id", "Fine-tuned (seen)"), ("base", "test_ood", "Base (unseen formats)"),
+        ("fewshot", "test_ood", "Base + example (unseen)"), ("finetuned", "test_ood", "Fine-tuned (unseen)")]
 data = {}
 for m, s, _ in COLS:
     p = f"results/{m}_{s}_metrics.json"
