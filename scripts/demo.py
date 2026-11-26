@@ -31,7 +31,7 @@ model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.float16 
                                              device_map="auto" if gpu else None)
 if a.adapter and os.path.isdir(a.adapter):
     from peft import PeftModel
-    model = PeftModel.from_pretrained(model, a.adapter).merge_and_unload()
+    model = PeftModel.from_pretrained(model, a.adapter)  # not merged: chat switches the adapter off
 model.eval()
 
 records = []

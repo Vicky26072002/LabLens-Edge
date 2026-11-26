@@ -92,6 +92,16 @@ def run_tool(records: list[dict], tool: str, args: dict) -> str:
 
 
 def _chat(model, tok, system: str, user: str, max_new_tokens: int = 200) -> str:
+    """Chat steps run with the LoRA adapter switched off (if one is loaded). The adapter was trained only to
+    read reports; with it on, the model tends to answer general tool questions in the extraction format.
+    Keeping one base model with a switchable adapter gives both skills with one model in memory."""
+    import contextlib
+    ctx = model.disable_adapter() if hasattr(model, "disable_adapter") else contextlib.nullcontext()
+    with ctx:
+        return _generate(model, tok, system, user, max_new_tokens)
+
+
+def _generate(model, tok, system: str, user: str, max_new_tokens: int) -> str:
     import torch
     prompt = tok.apply_chat_template([{"role": "system", "content": system}, {"role": "user", "content": user}],
                                      tokenize=False, add_generation_prompt=True)
